@@ -64,10 +64,10 @@
     }
     @keyframes slowZoom {
       0% { transform: scale(1); }
-      100% { transform: scale(1.08); }
+      100% { transform: scale(1.07); }
     }
     .animate-ken-burns {
-      animation: slowZoom 8s ease-in-out infinite alternate;
+      animation: slowZoom 9s ease-in-out infinite alternate;
     }
     .glass-card {
       backdrop-filter: blur(12px);
@@ -93,7 +93,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Install App Button (Shows when browser supports PWA install prompt) -->
         <button id="install-app-btn" onclick="triggerInstallPWA()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span>تثبيت</span>
@@ -205,55 +204,59 @@
     </div>
   </div>
 
-  <!-- ================= KIOSK / TV FULLSCREEN SLIDESHOW ================= -->
-  <div id="kiosk-overlay" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col justify-between select-none">
-    <div class="relative z-20 flex items-center justify-between p-5 bg-gradient-to-b from-black/80 to-transparent">
-      <div class="flex items-center gap-3">
-        <img id="kiosk-logo" src="" class="w-10 h-10 rounded-xl object-cover hidden border border-white/20" />
+  <!-- ================= PURE CINEMA KIOSK / TV FULLSCREEN SLIDESHOW ================= -->
+  <!-- يعرض فقط: شعار المحل، اسم المحل، صورة المنتج، ومعلومات المنتج. وتختفي جميع الأزرار تماماً حتى تلمس الشاشة -->
+  <div id="kiosk-overlay" onclick="revealKioskControls()" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col justify-between select-none overflow-hidden cursor-pointer">
+
+    <!-- Top Pure Store Identity Header (Logo + Store Name ONLY) -->
+    <div class="relative z-20 flex items-center justify-between p-6 sm:p-8 bg-gradient-to-b from-black/75 via-black/30 to-transparent">
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <div id="kiosk-logo-box" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 overflow-hidden flex items-center justify-center shrink-0 shadow-xl">
+          <img id="kiosk-logo" src="" class="w-full h-full object-cover hidden" />
+          <i id="kiosk-logo-fallback" data-lucide="store" class="w-7 h-7 sm:w-8 sm:h-8 text-[var(--brand-color)]"></i>
+        </div>
         <div>
-          <h2 id="kiosk-store-name" class="font-extrabold text-lg"></h2>
-          <p class="text-xs text-slate-300">عرض تلقائي للمنتجات المتوفرة</p>
+          <h2 id="kiosk-store-name" class="font-extrabold text-xl sm:text-3xl tracking-tight drop-shadow-md"></h2>
+          <p id="kiosk-store-tagline" class="text-xs sm:text-sm text-slate-200/90 drop-shadow"></p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="toggleKioskPause()" id="kiosk-pause-btn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur text-xs font-bold flex items-center gap-1.5">
-          <i id="kiosk-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
-          <span id="kiosk-pause-text">إيقاف مؤقت</span>
+
+      <!-- Hidden Floating Controls (Appear ONLY on screen tap/click, then auto-hide after 3.5s) -->
+      <div id="kiosk-floating-controls" onclick="event.stopPropagation()" class="opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2 bg-black/60 backdrop-blur-md p-2 rounded-2xl border border-white/15">
+        <button onclick="prevKioskSlide()" title="السابق" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
         </button>
-        <button onclick="closeKioskMode()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold flex items-center gap-1.5">
+        <button onclick="toggleKioskPause()" id="kiosk-pause-btn" title="إيقاف / استئناف" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition">
+          <i id="kiosk-pause-icon" data-lucide="pause" class="w-4 h-4"></i>
+          <span id="kiosk-pause-text" class="hidden sm:inline">إيقاف مؤقت</span>
+        </button>
+        <button onclick="nextKioskSlide()" title="التالي" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button onclick="closeKioskMode()" title="خروج" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
           <span>خروج</span>
         </button>
       </div>
     </div>
 
+    <!-- Fullscreen Product Image with Ambient Blur Backdrop -->
     <div class="absolute inset-0 overflow-hidden flex items-center justify-center">
-      <img id="kiosk-bg-blur" src="" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-2xl scale-110" />
+      <img id="kiosk-bg-blur" src="" class="absolute inset-0 w-full h-full object-cover opacity-35 blur-2xl scale-110 transition-all duration-700" />
       <img id="kiosk-main-img" src="" class="relative z-10 w-full h-full object-contain sm:object-cover animate-ken-burns transition-opacity duration-700" />
-      <div class="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
+      <div class="absolute inset-0 z-10 bg-gradient-to-t from-black/95 via-black/25 to-transparent"></div>
     </div>
 
-    <div class="relative z-20 p-6 sm:p-10 max-w-4xl">
-      <span id="kiosk-category" class="inline-block px-3 py-1 rounded-full bg-[var(--brand-color)] text-white text-xs sm:text-sm font-bold mb-2"></span>
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 id="kiosk-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight"></h1>
-          <p id="kiosk-desc" class="text-sm sm:text-lg text-slate-300 mt-2 max-w-2xl"></p>
+    <!-- Bottom Pure Product Information (Category, Name, Description, Price ONLY) -->
+    <div class="relative z-20 p-6 sm:p-12 w-full">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="space-y-2 max-w-3xl">
+          <span id="kiosk-category" class="inline-block px-3.5 py-1 rounded-full bg-[var(--brand-color)] text-white text-xs sm:text-base font-extrabold shadow-lg"></span>
+          <h1 id="kiosk-title" class="text-3xl sm:text-6xl font-extrabold tracking-tight leading-tight drop-shadow-lg"></h1>
+          <p id="kiosk-desc" class="text-sm sm:text-xl text-slate-200 leading-relaxed drop-shadow"></p>
         </div>
-        <div class="shrink-0 bg-white/10 backdrop-blur-md border border-white/20 px-5 py-3 rounded-2xl">
-          <span id="kiosk-price" class="text-3xl sm:text-5xl font-extrabold text-amber-400 num-en"></span>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between mt-6 pt-4 border-t border-white/15">
-        <div id="kiosk-dots" class="flex items-center gap-1.5 overflow-x-auto max-w-[70%]"></div>
-        <div class="flex items-center gap-2">
-          <button onclick="prevKioskSlide()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
-          </button>
-          <button onclick="nextKioskSlide()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
-          </button>
+        <div class="shrink-0 self-start sm:self-end bg-black/45 backdrop-blur-xl border border-white/25 px-6 py-4 rounded-3xl shadow-2xl">
+          <span id="kiosk-price" class="text-3xl sm:text-6xl font-extrabold text-amber-400 num-en drop-shadow"></span>
         </div>
       </div>
     </div>
@@ -573,7 +576,6 @@
       onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Your web app's Firebase configuration (MenuTV)
     const firebaseConfig = {
       apiKey: "AIzaSyBDZc1-pJU49miL18smUs_Fayp1-K_g0F0",
       authDomain: "menutv-d81d1.firebaseapp.com",
@@ -603,6 +605,7 @@
     let kioskIndex = 0;
     let kioskTimer = null;
     let kioskPaused = false;
+    let kioskControlsTimeout = null;
 
     // Bulk items state
     let bulkQueue = [];
@@ -621,6 +624,10 @@
       }
       applyStoreBranding();
       renderCustomerProducts();
+      // Live update kiosk branding if kiosk is currently open
+      if (!document.getElementById('kiosk-overlay').classList.contains('hidden')) {
+        updateKioskBranding();
+      }
     });
 
     const productsQuery = query(collection(db, "products"), orderBy("createdAt", "desc"));
@@ -631,6 +638,10 @@
       renderCustomerProducts();
       renderAdminProducts();
       updateAdminStats();
+      // Live update kiosk slide if open
+      if (!document.getElementById('kiosk-overlay').classList.contains('hidden')) {
+        renderKioskSlide();
+      }
     }, (error) => {
       console.error("Firestore Error:", error);
       document.getElementById('loading-state').classList.add('hidden');
@@ -852,7 +863,29 @@
       document.getElementById('product-detail-modal').classList.add('hidden');
     };
 
-    // ================= KIOSK / TV SLIDESHOW MODE =================
+    // ================= PURE CINEMA KIOSK / TV SLIDESHOW MODE =================
+    function updateKioskBranding() {
+      document.getElementById('kiosk-store-name').textContent = storeSettings.name;
+      const tagEl = document.getElementById('kiosk-store-tagline');
+      if (storeSettings.tagline) {
+        tagEl.textContent = storeSettings.tagline;
+        tagEl.classList.remove('hidden');
+      } else {
+        tagEl.classList.add('hidden');
+      }
+
+      const kLogo = document.getElementById('kiosk-logo');
+      const kLogoFallback = document.getElementById('kiosk-logo-fallback');
+      if (storeSettings.logoData) {
+        kLogo.src = storeSettings.logoData;
+        kLogo.classList.remove('hidden');
+        kLogoFallback.classList.add('hidden');
+      } else {
+        kLogo.classList.add('hidden');
+        kLogoFallback.classList.remove('hidden');
+      }
+    }
+
     window.openKioskMode = () => {
       const availableItems = products.filter(p => p.available !== false);
       if (availableItems.length === 0) {
@@ -861,21 +894,41 @@
       }
       kioskIndex = 0;
       kioskPaused = false;
-      document.getElementById('kiosk-store-name').textContent = storeSettings.name;
-      const kLogo = document.getElementById('kiosk-logo');
-      if (storeSettings.logoData) {
-        kLogo.src = storeSettings.logoData;
-        kLogo.classList.remove('hidden');
-      } else {
-        kLogo.classList.add('hidden');
+      updateKioskBranding();
+
+      // Hide floating controls initially so screen is 100% pure showcase
+      const controls = document.getElementById('kiosk-floating-controls');
+      controls.classList.add('opacity-0', 'pointer-events-none');
+
+      const overlay = document.getElementById('kiosk-overlay');
+      overlay.classList.remove('hidden');
+
+      // Attempt native browser fullscreen for cleanest TV display
+      if (overlay.requestFullscreen) {
+        overlay.requestFullscreen().catch(() => {});
+      } else if (overlay.webkitRequestFullscreen) {
+        overlay.webkitRequestFullscreen();
       }
-      document.getElementById('kiosk-overlay').classList.remove('hidden');
+
       renderKioskSlide();
       startKioskTimer();
     };
 
+    window.revealKioskControls = () => {
+      const controls = document.getElementById('kiosk-floating-controls');
+      controls.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(kioskControlsTimeout);
+      kioskControlsTimeout = setTimeout(() => {
+        controls.classList.add('opacity-0', 'pointer-events-none');
+      }, 3500);
+    };
+
     window.closeKioskMode = () => {
       clearInterval(kioskTimer);
+      clearTimeout(kioskControlsTimeout);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
       document.getElementById('kiosk-overlay').classList.add('hidden');
     };
 
@@ -883,14 +936,15 @@
       clearInterval(kioskTimer);
       kioskTimer = setInterval(() => {
         if (!kioskPaused) nextKioskSlide();
-      }, 5000);
+      }, 5500);
     }
 
     window.toggleKioskPause = () => {
       kioskPaused = !kioskPaused;
-      document.getElementById('kiosk-pause-text').textContent = kioskPaused ? "استئناف العرض" : "إيقاف مؤقت";
+      document.getElementById('kiosk-pause-text').textContent = kioskPaused ? "استئناف" : "إيقاف مؤقت";
       document.getElementById('kiosk-pause-icon').setAttribute('data-lucide', kioskPaused ? 'play' : 'pause');
       lucide.createIcons();
+      revealKioskControls();
     };
 
     window.nextKioskSlide = () => {
@@ -916,12 +970,15 @@
       document.getElementById('kiosk-bg-blur').src = item.imageData;
       document.getElementById('kiosk-category').textContent = item.category || 'تشكيلتنا';
       document.getElementById('kiosk-title').textContent = item.name;
-      document.getElementById('kiosk-desc').textContent = item.description || '';
+      const descEl = document.getElementById('kiosk-desc');
+      if (item.description) {
+        descEl.textContent = item.description;
+        descEl.classList.remove('hidden');
+      } else {
+        descEl.textContent = '';
+        descEl.classList.add('hidden');
+      }
       document.getElementById('kiosk-price').textContent = `${Number(item.price).toFixed(2)} ${storeSettings.currency || 'MAD'}`;
-
-      document.getElementById('kiosk-dots').innerHTML = availableItems.map((_, idx) => `
-        <span class="h-1.5 rounded-full transition-all ${idx === kioskIndex ? 'w-8 bg-amber-400' : 'w-2 bg-white/30'}"></span>
-      `).join('');
     }
 
     // ================= QR CODE MODAL =================
