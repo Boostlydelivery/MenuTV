@@ -1,4 +1,4 @@
-const CACHE_NAME = 'menutv-pwa-v2';
+const CACHE_NAME = 'menutv-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
