@@ -1,12 +1,12 @@
 {
-  "name": "Bipper",
-  "short_name": "Bipper",
-  "description": "نظام نداء الطلبات والنوادل الفوري",
-  "start_url": "./",
-  "scope": "./",
+  "name": "MenuTV - عرض المنتجات الرقمي",
+  "short_name": "MenuTV",
+  "description": "تطبيق عرض المنتجات الرقمي للمقاهي والمطاعم والمحلات التجارية",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
+  "orientation": "any",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
